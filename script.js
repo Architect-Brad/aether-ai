@@ -13152,25 +13152,30 @@ Do NOT search for: basic facts, math, definitions, or things you're confident ab
         }
         const n = document.createElement('div'); n.className = `notification ${type}`;
         const icons = { info:'ic-info', success:'ic-check', warn:'ic-warning', error:'ic-warning' };
-        n.innerHTML = `<svg class="ic-xs" style="flex-shrink:0"><use href="#${icons[type]||'ic-info'}"/></svg><span>${msg}</span><button class="notification-dismiss" aria-label="Dismiss">&times;</button>`;
+        n.innerHTML = `<svg class="ic-xs" style="flex-shrink:0"><use href="#${icons[type]||'ic-info'}"/></svg><span></span><button class="notification-dismiss" aria-label="Dismiss">&times;</button>`;
+        // Text, not markup — notifications can carry model/user text.
+        n.querySelector('span').textContent = String(msg == null ? '' : msg);
+        const dismiss = function () {
+            if (n.classList.contains('notification-out')) return;
+            n.classList.add('notification-out');
+            setTimeout(function () { n.remove(); }, 250);
+        };
         n.querySelector('.notification-dismiss').addEventListener('click', function(e) {
             e.stopPropagation();
-            n.classList.add('notification-out');
-            setTimeout(function(el){ el.remove(); }, 250, n);
+            dismiss();
         });
         c.appendChild(n);
-        var autoDismiss = setTimeout(function(){
-            n.classList.add('notification-out');
-            setTimeout(function(el){ el.remove(); }, 250, n);
-        }, 3500);
-        // Cancel auto-dismiss if user hovers
-        n.addEventListener('mouseenter', function(){ clearTimeout(autoDismiss); });
-        n.addEventListener('mouseleave', function(){
-            autoDismiss = setTimeout(function(){
-                n.classList.add('notification-out');
-                setTimeout(function(el){ el.remove(); }, 250, n);
-            }, 1500);
-        });
+        let autoDismiss = setTimeout(dismiss, 3500);
+        // Absolute hard cap: a synthetic mouseenter on touch used to cancel
+        // autoDismiss with no matching mouseleave, leaving the toast forever.
+        setTimeout(dismiss, 12000);
+        // Only real mouse pointers pause the timer. Touch must never pause it.
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            n.addEventListener('mouseenter', function () { clearTimeout(autoDismiss); });
+            n.addEventListener('mouseleave', function () {
+                autoDismiss = setTimeout(dismiss, 1500);
+            });
+        }
     }
 
     function reportFeatureError(feature, error, context = {}) {
