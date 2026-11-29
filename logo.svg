@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="AETHER">
-  <polygon points="18,2 33,10 33,26 18,34 3,26 3,10" fill="#020308" stroke="#00f3ff" stroke-width="2"/>
-  <path d="M15 10l-4 16h4l1-3h4l1 3h4L21 10h-6zm0 10l1.5-5.5L18 20h-3z" fill="#00f3ff"/>
+  <rect width="36" height="36" rx="8" fill="#020308"/>
+  <circle cx="18" cy="18" r="14" fill="none" stroke="#00f3ff" stroke-width="1.6"/>
+  <circle cx="18" cy="18" r="9.5" fill="none" stroke="#00f3ff" stroke-width="1.6" opacity="0.7"/>
+  <path d="M20 10 L13.5 19.5 L17.5 19.5 L16.2 26 L23 16.5 L18.8 16.5 Z" fill="#00f3ff"/>
 </svg>

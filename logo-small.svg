@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="AETHER">
+  <rect width="36" height="36" fill="#020308"/>
+  <circle cx="18" cy="18" r="15" fill="none" stroke="#00f3ff" stroke-width="3"/>
+  <path d="M21 8 L11 20 L17 20 L15 28 L25 15 L19 15 Z" fill="#00f3ff"/>
+</svg>

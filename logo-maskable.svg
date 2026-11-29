@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="AETHER">
+  <rect width="36" height="36" fill="#020308"/>
+  <!-- Maskable safe zone: keep the mark inside the central 80% of the canvas. -->
+  <g transform="translate(18 18) scale(0.78) translate(-18 -18)">
+    <circle cx="18" cy="18" r="14" fill="none" stroke="#00f3ff" stroke-width="1.8"/>
+    <circle cx="18" cy="18" r="9.5" fill="none" stroke="#00f3ff" stroke-width="1.8" opacity="0.7"/>
+    <path d="M20 10 L13.5 19.5 L17.5 19.5 L16.2 26 L23 16.5 L18.8 16.5 Z" fill="#00f3ff"/>
+  </g>
+</svg>
