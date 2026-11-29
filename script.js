@@ -42,6 +42,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         return navigator.mediaDevices.getUserMedia(constraints);
     }
     const hasWebCrypto = () => !!(typeof crypto !== 'undefined' && crypto && crypto.subtle);
+    // Non-critical subsystem setup runs off the critical boot path so first
+    // paint and the reveal are not blocked by module initialization.
+    const onIdle = (fn) => {
+        if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(fn, { timeout: 1200 });
+        } else {
+            setTimeout(fn, 250);
+        }
+    };
 
     // ─── GLOBAL ERROR BOUNDARY ───────────────────────────────
     window.onerror = function (msg, src, line, col, err) {
@@ -21552,13 +21561,18 @@ Format the final summary as a single, clean text block divided into the five lab
     const _ver = typeof AETHER_VERSION_LABEL !== 'undefined' ? AETHER_VERSION_LABEL : '';
     console.log('%c ⬡ AETHER ' + _ver + ' AETHER CODE PRO ONLINE ', 'background:#9b59b6;color:#fff;font-weight:bold;font-size:12px;padding:4px 8px;border-radius:3px;font-family:monospace');
     console.log('%c Ship · Moat · Markdown · Skills: ' + Object.keys(AETHER_SKILLS).length + ' · lazy CDN', 'color:#00f3ff;font-family:monospace');
+    // Markdown must be ready for the first rendered message — keep it sync.
     try {
-        if (typeof AETHER_Moat !== 'undefined') AETHER_Moat.installHooks();
         if (typeof AETHER_Markdown !== 'undefined') {
             try { AETHER_Markdown.configure(getMarkdownHost()); } catch (_) {}
         }
-        if (typeof AETHER_Ship !== 'undefined') AETHER_Ship.init();
     } catch (_) {}
+    onIdle(function () {
+        try {
+            if (typeof AETHER_Moat !== 'undefined') AETHER_Moat.installHooks();
+            if (typeof AETHER_Ship !== 'undefined') AETHER_Ship.init();
+        } catch (_) {}
+    });
     // Golden paths / fixtures / moat scoring are dev diagnostics, not boot work.
     // Opt in with ?diag=1 — normal boots never pay for self-tests.
     if (/(?:^|[?&])diag=1(?:&|$)/.test(location.search)) {
@@ -21580,16 +21594,18 @@ Format the final summary as a single, clean text block divided into the five lab
         }, 0);
     }
     console.log('%c /rag /mcp /tools /code  ·  hybrid BM25+vector · citations ', 'color:#334455;font-family:monospace');
-    try {
-        if (typeof AETHER_RAGv2 !== 'undefined') {
-            AETHER_RAGv2.ready().then(function () {
-                state.vectorRagEnabled = true; // hash-vector always available in v2
-            }).catch(function () {});
-        }
-    } catch (eRag) {}
-    try {
-        if (typeof AETHER_MCP !== 'undefined' && AETHER_MCP.hydrate) AETHER_MCP.hydrate();
-    } catch (eMcp) {}
+    onIdle(function () {
+        try {
+            if (typeof AETHER_RAGv2 !== 'undefined') {
+                AETHER_RAGv2.ready().then(function () {
+                    state.vectorRagEnabled = true; // hash-vector always available in v2
+                }).catch(function () {});
+            }
+        } catch (eRag) {}
+        try {
+            if (typeof AETHER_MCP !== 'undefined' && AETHER_MCP.hydrate) AETHER_MCP.hydrate();
+        } catch (eMcp) {}
+    });
     try {
         window.fsFolderShell = fsFolderShell;
         window.fsFolderRead = fsFolderRead;
@@ -21610,14 +21626,16 @@ Format the final summary as a single, clean text block divided into the five lab
         window.smoothScrollToBottom = typeof smoothScrollToBottom === 'function' ? smoothScrollToBottom : window.smoothScrollToBottom;
         window.pushCodeToolCard = typeof pushCodeToolCard === 'function' ? pushCodeToolCard : window.pushCodeToolCard;
         if (typeof AETHER_ToolRuntime !== 'undefined') AETHER_ToolRuntime.enrichRegistry(TOOL_REGISTRY);
-        if (typeof AETHER_CodePro !== 'undefined') {
-            AETHER_CodePro.init && AETHER_CodePro.init();
-            AETHER_CodePro.installGhostHook && AETHER_CodePro.installGhostHook();
-        }
-        if (typeof AETHER_ToolPacks !== 'undefined') AETHER_ToolPacks.renderUI && AETHER_ToolPacks.renderUI();
-        if (typeof AETHER_ChangeSet !== 'undefined') AETHER_ChangeSet.refresh && AETHER_ChangeSet.refresh();
-        if (typeof AETHER_GitLite !== 'undefined') AETHER_GitLite.refreshChip && AETHER_GitLite.refreshChip();
-        if (typeof AETHER_CodeMobile !== 'undefined') AETHER_CodeMobile.sync && AETHER_CodeMobile.sync();
+        onIdle(function () {
+            if (typeof AETHER_CodePro !== 'undefined') {
+                AETHER_CodePro.init && AETHER_CodePro.init();
+                AETHER_CodePro.installGhostHook && AETHER_CodePro.installGhostHook();
+            }
+            if (typeof AETHER_ToolPacks !== 'undefined') AETHER_ToolPacks.renderUI && AETHER_ToolPacks.renderUI();
+            if (typeof AETHER_ChangeSet !== 'undefined') AETHER_ChangeSet.refresh && AETHER_ChangeSet.refresh();
+            if (typeof AETHER_GitLite !== 'undefined') AETHER_GitLite.refreshChip && AETHER_GitLite.refreshChip();
+            if (typeof AETHER_CodeMobile !== 'undefined') AETHER_CodeMobile.sync && AETHER_CodeMobile.sync();
+        });
     } catch (e) { console.warn('[AETHER] Code Pro init', e); }
 });
 

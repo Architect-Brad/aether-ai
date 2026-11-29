@@ -56,7 +56,8 @@
     <!-- ═══ STYLESHEETS: Our 7,300-line masterpiece + KaTeX for math ═══ -->
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="style-ivory.css">
+    <!-- Ivory is opt-in — load without blocking first paint; swap in on load. -->
+    <link rel="stylesheet" href="style-ivory.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="style-mobile.css">
     <link rel="stylesheet" href="style-motion.css">
     <link rel="stylesheet" href="style-type.css">
